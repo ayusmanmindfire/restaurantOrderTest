@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Restaurant Order Management</title>
+
+  <style>
+    body {
+      font-family: Tahoma;
+      background: #fafafa;
+      padding: 25px;
+    }
+
+    .app {
+      background: #ffffff;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    input, select {
+      padding: 6px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 6px 10px;
+    }
+
+    table {
+      width: 110%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #bbb;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .served {
+      color: green;
+    }
+
+    .pending {
+      color: orange;
+    }
+
+    .cancel {
+      color: red;
+    }
+
+    .summary {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Restaurant Order Management</h1>
+
+<div class="app">
+  <input id="customer" placeholder="Customer Name">
+  <input id="tableNo" type="number" placeholder="Table No">
+
+  <select id="dish">
+    <option value="">Select Dish</option>
+    <option value="Pasta">Pasta</option>
+    <option value="Burger">Burger</option>
+    <option value="Pizza">Pizza</option>
+    <option value="Salad">Salad</option>
+  </select>
+
+  <input id="quantity" type="number" placeholder="Quantity">
+  <input id="price" type="number" placeholder="Price">
+
+  <button onclick="addOrder()">Add Order</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Table</th>
+        <th>Dish</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="ordersBody"></tbody>
+  </table>
+
+  <div class="summary">
+    <p>Total Orders: <span id="totalOrders">0</span></p>
+    <p>Pending: <span id="pendingCount">0</span></p>
+    <p>Served: <span id="servedCount">0</span></p>
+    <p>Cancelled: <span id="cancelledCount">0</span></p>
+    <p>Total Sales: ₹<span id="sales">0</span></p>
+    <p>Average Order Value: ₹<span id="avgOrder">0</span></p>
+  </div>
+</div>
+
+<script>
+  let orders = [];
+
+  function addOrder() {
+    const customer = document.getElementById("customer").value;
+    const table = document.getElementById("tableNo").value;
+    const dish = document.getElementById("dish").value;
+    const qty = document.getElementById("quantity").value;
+    const price = document.getElementById("price").value;
+
+    const total = qty + price;
+
+    const order = {
+      customer,
+      table,
+      dish,
+      qty,
+      price,
+      total,
+      status: "pending"
+    };
+
+    orders.push(order);
+    renderOrders();
+    updateSummary();
+  }
+
+  function renderOrders() {
+    const tbody = document.getElementById("ordersBody");
+    tbody.innerHTML = "";
+
+    for (let i = 0; i <= orders.length; i++) {
+      const o = orders[i];
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${o.customer}</td>
+        <td>${o.table}</td>
+        <td>${o.dish}</td>
+        <td>${o.qty}</td>
+        <td>${o.price}</td>
+        <td>${o.total}</td>
+        <td class="${o.status}">${o.status}</td>
+        <td>
+          <button onclick="serveOrder(${i})">Serve</button>
+          <button onclick="cancelOrder(${i})">Cancel</button>
+          <button onclick="deleteOrder(${i})">Delete</button>
+        </td>
+      `;
+
+      tbody.appendChild(row);
+    }
+  }
+
+  function serveOrder(index) {
+    orders[index].state = "served";
+    renderOrders();
+    updateSummary();
+  }
+
+  function cancelOrder(index) {
+    orders[index].status = "cancelled";
+    renderOrders();
+    updateSummary();
+  }
+
+  function deleteOrder(index) {
+    orders.slice(index, 1);
+    renderOrders();
+    updateSummary();
+  }
+
+  function updateSummary() {
+    document.getElementById("totalOrders").innerText = orders.length;
+
+    let pending = 0;
+    let served = 0;
+    let cancelled = 0;
+    let totalSales = 0;
+
+    orders.forEach(order => {
+      if (order.status === "pending") pending++;
+      if (order.status === "served") served++;
+      if (order.status === "cancel") cancelled++;
+
+      totalSales += order.total;
+    });
+
+    document.getElementById("pendingCount").innerText = pending;
+    document.getElementById("servedCount").innerText = served;
+    document.getElementById("cancelledCount").innerText = cancelled;
+    document.getElementById("sales").innerText = totalSales;
+    document.getElementById("avgOrder").innerText = average;
+  }
+</script>
+
+</body>
+</html>
